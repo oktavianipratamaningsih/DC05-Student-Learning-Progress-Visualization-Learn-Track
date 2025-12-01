@@ -6,7 +6,7 @@ import DashboardDetail from "./dashboard/DashboardDetail.jsx"; // buat file baru
 
 export default function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [email, setEmail] = useState("");
+  const [, setEmail] = useState("");
 
   const handleLogin = (userEmail) => {
     setEmail(userEmail);
