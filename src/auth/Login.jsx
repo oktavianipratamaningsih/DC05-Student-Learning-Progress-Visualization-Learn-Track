@@ -1,50 +1,19 @@
 import { useState } from "react";
-import axios from "axios";  // Import axios untuk request HTTP
+import { useAuth } from "../hooks/useAuth"; // Import Controller
 
 export default function Login({ onLogin }) {
-  const [form, setForm] = useState({
-    email: "",
-    password: "",
-  });
-  const [error, setError] = useState("");
+  const { login, loading, error } = useAuth(); // Pakai Controller
+  const [form, setForm] = useState({ email: "", password: "" });
 
   const handleChange = (e) => {
-    setForm((prev) => ({
-      ...prev,
-      [e.target.name]: e.target.value,
-    }));
+    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
-
-    if (!form.email || !form.password) {
-      setError("Email dan password wajib diisi.");
-      return;
-    }
-
-    setError("");
-
-    try {
-      // Kirim permintaan login ke backend
-      const response = await axios.post('https://learn-track-backend-production.up.railway.app/api/auth/login', {
-        email: form.email,
-        password: form.password,
-      });
-
-    if (response.data.session) {
-      // Jika login sukses, simpan token dan panggil onLogin
-      const token = response.data.session.access_token;
-      localStorage.setItem("access_token", token);  // Menyimpan token di localStorage
-
-      onLogin(form.email);  // Panggil onLogin setelah login berhasil
-      } else {
-        setError("Email atau password salah.");
-      }
-    } catch (err) {
-      console.error("Login error:", err);  // Cek jika ada error dari axios
-      setError("Terjadi kesalahan saat login, coba lagi.");
-    }
+    if (!form.email || !form.password) return;
+    // Panggil fungsi login dari Controller
+    login(form.email, form.password, onLogin);
   };
 
   return (
@@ -52,16 +21,13 @@ export default function Login({ onLogin }) {
       <div className="w-full max-w-2xl">
         <div className="bg-slate-900/95 rounded-3xl shadow-2xl overflow-hidden flex">
           <div className="w-20 bg-gradient-to-b from-sky-400 to-cyan-400" />
-
           <div className="flex-1 px-10 py-10">
-            <div className="mb-8">
-              <h1 className="text-3xl font-semibold text-white mb-2 flex items-center gap-2">
-                Selamat datang <span className="text-3xl">👋</span>
-              </h1>
-              <p className="text-sm text-slate-400">
-                Masuk untuk mengakses dashboard progres belajar kamu.
-              </p>
-            </div>
+            <h1 className="text-3xl font-semibold text-white mb-2 flex items-center gap-2">
+              Selamat datang <span className="text-3xl">👋</span>
+            </h1>
+            <p className="text-sm text-slate-400 mb-8">
+              Masuk untuk mengakses dashboard.
+            </p>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               <div>
@@ -71,13 +37,11 @@ export default function Login({ onLogin }) {
                 <input
                   type="email"
                   name="email"
-                  value={form.email}
                   onChange={handleChange}
-                  placeholder="nama@email.com"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950/70 text-slate-100 px-4 py-3 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/70 text-slate-100 px-4 py-3"
+                  required
                 />
               </div>
-
               <div>
                 <label className="block text-sm font-medium text-slate-200 mb-2">
                   Password
@@ -85,39 +49,22 @@ export default function Login({ onLogin }) {
                 <input
                   type="password"
                   name="password"
-                  value={form.password}
                   onChange={handleChange}
-                  placeholder="••••••••"
-                  className="w-full rounded-xl border border-slate-700 bg-slate-950/70 text-slate-100 px-4 py-3 text-sm placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500"
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950/70 text-slate-100 px-4 py-3"
+                  required
                 />
               </div>
 
               {error && <p className="text-sm text-red-500">{error}</p>}
 
               <button
+                disabled={loading}
                 type="submit"
-                className="w-full mt-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white text-base font-semibold py-3 transition active:scale-[0.97] shadow-lg shadow-sky-900/40"
+                className="w-full mt-2 rounded-xl bg-sky-500 hover:bg-sky-600 text-white font-semibold py-3 transition shadow-lg shadow-sky-900/40 disabled:opacity-50"
               >
-                Masuk
+                {loading ? "Memuat..." : "Masuk"}
               </button>
             </form>
-
-            <div className="mt-5 text-center">
-              <span className="text-sm text-slate-400">
-                Lupa password?{" "}
-                <button
-                  type="button"
-                  className="text-sm text-slate-200 underline underline-offset-2 hover:text-white"
-                >
-                  Hubungi admin
-                </button>
-              </span>
-            </div>
-
-            <p className="mt-8 text-[11px] text-slate-500">
-              * Halaman login ini hanya contoh UI. Proses autentikasi akan
-              dihubungkan ke backend pada tahap pengembangan berikutnya.
-            </p>
           </div>
         </div>
       </div>

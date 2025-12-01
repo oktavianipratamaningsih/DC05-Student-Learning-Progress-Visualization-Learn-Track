@@ -27,12 +27,9 @@ export default function App() {
       <Routes>
         <Route
           path="/dashboard"
-          element={<Dashboard email={email} onLogout={handleLogout} />}
+          element={<Dashboard onLogout={handleLogout} />}
         />
-        <Route
-          path="/dashboard/detail"
-          element={<DashboardDetail />}
-        />
+        <Route path="/dashboard/detail" element={<DashboardDetail />} />
         {/* Redirect root path ke dashboard */}
         <Route path="*" element={<Navigate to="/dashboard" replace />} />
       </Routes>
